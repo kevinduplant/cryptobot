@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Deploy the latest main branch on the EC2 host (Amazon Linux 2023). Called by GitHub Actions
+# Deploy the latest master branch on the EC2 host (Amazon Linux 2023). Called by GitHub Actions
 # on each push, or manually:  bash deploy/deploy.sh
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-BRANCH="${DEPLOY_BRANCH:-main}"
+BRANCH="${DEPLOY_BRANCH:-master}"
 
 echo "==> Fetch $BRANCH"
 git fetch --prune origin "$BRANCH"
