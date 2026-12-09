@@ -1,6 +1,21 @@
-data/*
-output
-node_modules
-logs
-yarn-error.log
+.env
 .DS_Store
+
+# Freqtrade runtime
+user_data/data/
+user_data/logs/
+user_data/backtest_results/
+user_data/hyperopt_results/
+user_data/plot/
+user_data/backups/
+user_data/notebooks/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# Python
+__pycache__/
+.pytest_cache/
+.venv/
+user_data/research/
+*.lock

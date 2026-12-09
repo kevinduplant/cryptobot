@@ -1,0 +1,9 @@
+{
+  "timeframe": "4h",
+  "scenario": {
+    "description": "Baseline + volume above 20-candle average",
+    "entry": {
+      "volume_above_avg": true
+    }
+  }
+}

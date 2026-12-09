@@ -1,0 +1,13 @@
+{
+  "timeframe": "4h",
+  "scenario": {
+    "description": "Baseline, also exit when RSI > 75",
+    "exit": {
+      "rules": [
+        "below_cloud",
+        "rsi_above"
+      ],
+      "rsi_above": 75
+    }
+  }
+}

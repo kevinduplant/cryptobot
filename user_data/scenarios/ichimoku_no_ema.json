@@ -1,0 +1,9 @@
+{
+  "timeframe": "4h",
+  "scenario": {
+    "description": "Baseline without the EMA200 trend filter",
+    "entry": {
+      "ema_trend": 0
+    }
+  }
+}

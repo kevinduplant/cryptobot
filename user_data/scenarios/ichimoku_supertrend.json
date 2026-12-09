@@ -1,0 +1,9 @@
+{
+  "timeframe": "4h",
+  "scenario": {
+    "description": "Baseline + Supertrend uptrend",
+    "entry": {
+      "supertrend": true
+    }
+  }
+}

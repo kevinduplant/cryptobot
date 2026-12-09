@@ -1,0 +1,9 @@
+{
+  "timeframe": "4h",
+  "minimal_roi": {
+    "0": 0.15
+  },
+  "scenario": {
+    "description": "Baseline + take profit at +15 %"
+  }
+}

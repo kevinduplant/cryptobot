@@ -1,0 +1,20 @@
+{
+  "timeframe": "4h",
+  "scenario": {
+    "description": "No Ichimoku: Supertrend uptrend + EMA200, exit on Supertrend down",
+    "entry": {
+      "ichimoku_min_strength": 0,
+      "require_above_cloud": false,
+      "supertrend": true,
+      "trigger": "fresh"
+    },
+    "exit": {
+      "rules": [
+        "supertrend_down"
+      ]
+    },
+    "sizing": {
+      "mode": "fixed"
+    }
+  }
+}

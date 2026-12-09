@@ -1,0 +1,9 @@
+{
+  "timeframe": "4h",
+  "scenario": {
+    "description": "Baseline + MACD above signal",
+    "entry": {
+      "macd": "bullish"
+    }
+  }
+}

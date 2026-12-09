@@ -1,0 +1,22 @@
+{
+  "timeframe": "4h",
+  "scenario": {
+    "description": "No Ichimoku: RSI crosses above 30 + EMA200, exit RSI > 60 or below EMA200",
+    "entry": {
+      "ichimoku_min_strength": 0,
+      "require_above_cloud": false,
+      "rsi_cross_above": 30,
+      "trigger": "any"
+    },
+    "exit": {
+      "rules": [
+        "rsi_above",
+        "below_ema"
+      ],
+      "rsi_above": 60
+    },
+    "sizing": {
+      "mode": "fixed"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "timeframe": "4h",
+  "scenario": {
+    "description": "Ichimoku >= 4/5 + daily close above daily EMA21 (no EMA200), exit close below 4h EMA20, always 100 USDT",
+    "entry": {
+      "ema_trend": 0,
+      "daily_ema": 21
+    },
+    "exit": {"rules": ["below_exit_ema"], "ema": 20},
+    "sizing": {"mode": "fixed", "full": 100}
+  }
+}

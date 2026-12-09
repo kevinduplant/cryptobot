@@ -1,0 +1,9 @@
+{
+  "timeframe": "4h",
+  "scenario": {
+    "description": "Baseline, always 100 USDT (no 50/100 split)",
+    "sizing": {
+      "mode": "fixed"
+    }
+  }
+}

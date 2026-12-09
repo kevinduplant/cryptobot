@@ -1,0 +1,20 @@
+{
+  "timeframe": "4h",
+  "scenario": {
+    "description": "No Ichimoku: MACD cross up + EMA200, exit on MACD cross down",
+    "entry": {
+      "ichimoku_min_strength": 0,
+      "require_above_cloud": false,
+      "macd": "cross",
+      "trigger": "any"
+    },
+    "exit": {
+      "rules": [
+        "macd_cross_down"
+      ]
+    },
+    "sizing": {
+      "mode": "fixed"
+    }
+  }
+}

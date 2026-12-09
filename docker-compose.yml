@@ -1,0 +1,28 @@
+services:
+  freqtrade:
+    image: freqtradeorg/freqtrade:stable
+    restart: unless-stopped
+    container_name: cryptobot
+    volumes:
+      - "./user_data:/freqtrade/user_data"
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "127.0.0.1:8080:8080"
+    command: >
+      trade
+      --logfile /freqtrade/user_data/logs/freqtrade.log
+      --db-url sqlite:////freqtrade/user_data/tradesv3.dryrun.sqlite
+      --config /freqtrade/user_data/config.json
+      --config ${SCENARIO_CONFIG:-/freqtrade/user_data/config.json}
+      --strategy ${STRATEGY:-IchimokuTrendStrategy}
+
+  tests:
+    image: freqtradeorg/freqtrade:stable
+    profiles: ["tests"]
+    volumes:
+      - "./user_data:/freqtrade/user_data"
+      - "./tests:/freqtrade/tests_cryptobot"
+    entrypoint: ["sh", "-c"]
+    command: ["pip install -q pytest && python -m pytest -q -o addopts= -p no:cacheprovider --rootdir /freqtrade/tests_cryptobot /freqtrade/tests_cryptobot"]

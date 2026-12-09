@@ -1,0 +1,9 @@
+{
+  "timeframe": "4h",
+  "scenario": {
+    "description": "Baseline + ADX >= 20 (trend strength)",
+    "entry": {
+      "adx_min": 20
+    }
+  }
+}

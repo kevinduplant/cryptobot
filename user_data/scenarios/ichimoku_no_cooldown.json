@@ -1,0 +1,7 @@
+{
+  "timeframe": "4h",
+  "scenario": {
+    "description": "Baseline without the 6h cooldown",
+    "cooldown_hours": 0
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "timeframe": "4h",
+  "stoploss": -0.05,
+  "scenario": {
+    "description": "Baseline with -5 % stop instead of -8 %"
+  }
+}

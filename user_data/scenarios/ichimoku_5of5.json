@@ -1,0 +1,9 @@
+{
+  "timeframe": "4h",
+  "scenario": {
+    "description": "Only full 5/5 Ichimoku signals",
+    "entry": {
+      "ichimoku_min_strength": 5
+    }
+  }
+}

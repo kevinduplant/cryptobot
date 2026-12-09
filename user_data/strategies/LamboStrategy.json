@@ -1,0 +1,16 @@
+{
+  "strategy_name": "LamboStrategy",
+  "params": {
+    "buy": {
+      "buy_threshold": 13
+    },
+    "sell": {
+      "atr_stop_mult": 7.8,
+      "atr_take_profit_mult": 5.5,
+      "exit_threshold": 0,
+      "sell_threshold": 13
+    }
+  },
+  "ft_stratparam_v": 1,
+  "export_time": "2026-11-19 14:30:00.000000+00:00"
+}

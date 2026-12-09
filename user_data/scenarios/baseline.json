@@ -1,0 +1,6 @@
+{
+  "timeframe": "4h",
+  "scenario": {
+    "description": "Reference = IchimokuStrongStrategy: Ichimoku >= 4/5 + EMA200, exit below cloud"
+  }
+}

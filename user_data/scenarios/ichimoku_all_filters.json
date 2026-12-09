@@ -1,0 +1,12 @@
+{
+  "timeframe": "4h",
+  "scenario": {
+    "description": "Baseline + MACD + RSI 50-70 + ADX >= 20",
+    "entry": {
+      "macd": "bullish",
+      "rsi_min": 50,
+      "rsi_max": 70,
+      "adx_min": 20
+    }
+  }
+}

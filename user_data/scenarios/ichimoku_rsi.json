@@ -1,0 +1,10 @@
+{
+  "timeframe": "4h",
+  "scenario": {
+    "description": "Baseline + RSI between 50 and 70 (momentum, not overbought)",
+    "entry": {
+      "rsi_min": 50,
+      "rsi_max": 70
+    }
+  }
+}

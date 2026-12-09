@@ -1,0 +1,12 @@
+{
+  "timeframe": "4h",
+  "scenario": {
+    "description": "Baseline, exit on Kijun break or Tenkan/Kijun cross down",
+    "exit": {
+      "rules": [
+        "below_kijun",
+        "tk_cross_down"
+      ]
+    }
+  }
+}

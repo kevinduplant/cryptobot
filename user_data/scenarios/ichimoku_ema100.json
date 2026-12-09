@@ -1,0 +1,9 @@
+{
+  "timeframe": "4h",
+  "scenario": {
+    "description": "Baseline with EMA100 instead of EMA200",
+    "entry": {
+      "ema_trend": 100
+    }
+  }
+}
