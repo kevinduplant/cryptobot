@@ -12,11 +12,19 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      # `if:` cannot read secrets directly, so expose the host through env.
+      EC2_HOST: ${{ secrets.EC2_HOST }}
     steps:
+      - name: Skip when EC2 is not configured
+        if: env.EC2_HOST == ''
+        run: echo "::notice::EC2_HOST secret is not set, deploy skipped."
+
       - name: Deploy over SSH
+        if: env.EC2_HOST != ''
         uses: appleboy/ssh-action@v1.2.0
         with:
-          host: ${{ secrets.EC2_HOST }}
+          host: ${{ env.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
           script_stop: true
