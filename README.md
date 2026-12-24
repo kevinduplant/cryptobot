@@ -1,6 +1,6 @@
 # cryptobot
 
-Bot de trading crypto basé sur [Freqtrade](https://www.freqtrade.io) (Python, Docker), en **paper trading** (`dry_run`) sur Binance spot. Aucun ordre réel n'est passé.
+Bot de trading crypto basé sur [Freqtrade](https://www.freqtrade.io) (Python, Docker), en **paper trading** (`dry_run`) par défaut : aucun ordre réel n'est passé. Il peut aussi trader en réel via l'API de Revolut X, voir « Trading réel ».
 
 Stratégies (`user_data/strategies/`) :
 
@@ -242,6 +242,65 @@ docker compose logs -f freqtrade
 
 FreqUI (interface web) : renseigner `FREQTRADE__API_SERVER__*` dans `.env`, puis ouvrir http://127.0.0.1:8080. Le port n'est lié qu'à `localhost`.
 
+## Trading réel
+
+`scripts/live.sh` fait passer les ordres sur **Revolut X** (`revolutx`), paire **BTC/EUR**, avec la même stratégie. Le mode est enregistré dans `.env` (`TRADING_MODE`), chaque mode a sa config (`user_data/config.<mode>.json`) et sa base de trades.
+
+| Mode | Ordres | Argent |
+|---|---|---|
+| `dryrun` (défaut) | simulés en local, prix Binance BTC/USDT | aucun |
+| `live` | envoyés à l'API Revolut X | **réel** |
+
+Pas de compte démo trouvé chez Revolut X : tous les ordres partent sur le compte réel, y compris celui de `test-order` (placé trop bas pour être exécuté).
+
+1. `scripts/live.sh keygen` crée la paire de clés, range la clé privée dans `.env` et affiche la clé publique.
+2. Dans l'application web [Revolut X](https://exchange.revolut.com), créer une clé API avec cette clé publique, puis mettre la clé API obtenue dans `.env` (`FREQTRADE__EXCHANGE__KEY`). Si l'interface le propose : aucun droit de retrait, restriction à l'IP de la machine.
+3. Avoir environ 101 EUR sur Revolut X (100 pour le trade, le reste pour les frais).
+4. Vérifier, puis lancer :
+
+```bash
+scripts/live.sh check        # lecture seule : clé, solde, frais réels du compte, marché
+scripts/live.sh test-order   # ordre d'achat de 5 EUR à -20 % du marché, puis annulation : rien n'est acheté
+scripts/live.sh live         # argent réel, demande une confirmation écrite
+scripts/live.sh off          # retour en dry-run, prévient s'il reste un trade ouvert
+```
+
+Garde-fous : 100 EUR maximum utilisés par le bot (`available_capital`), 1 trade à la fois, pas d'achat manuel depuis FreqUI, changement de scénario bloqué en réel.
+
+**Limites à connaître :**
+
+- **Le stop-loss -8 % est géré par le bot, pas par l'exchange** (non supporté par le connecteur). Bot arrêté, machine éteinte ou réseau coupé : plus aucune protection sur le trade ouvert. Le faire tourner sur un VPS, avec les notifications Telegram.
+- Freqtrade ne supporte pas officiellement Revolut X (connecteur ccxt). `createMarketOrder` est activé à la main dans `config.live.json`, le stop-loss en a besoin.
+- **Chaque vente de BTC contre des euros est une cession imposable** à déclarer (formulaire 2086), soit 20 à 40 par an avec cette stratégie. BTC/USDC l'éviterait, mais son carnet est peu profond sur Revolut X : écart achat/vente de 0,1 à 0,2 % en décembre 2026, contre 0,01 à 0,03 % sur BTC/EUR.
+- **La stratégie a été choisie sur BTC/USDT, pas sur BTC/EUR.** Le taux EUR/USD décale les signaux. Backtests Freqtrade sur les deux paires (données Binance, 0,09 % par ordre, wallet 100, chaque année séparément) :
+
+| Période | BTC/EUR | Drawdown | Trades | BTC/USDT | Marché BTC/EUR |
+|---|---|---|---|---|---|
+| 2020 (mars →) | +70,1 % | 9,3 % | 30 | +54,1 % | +204,0 % |
+| 2021 | +47,6 % | 14,7 % | 25 | +39,6 % | +72,5 % |
+| 2022 | -0,1 % | 11,5 % | 18 | +6,3 % | -62,6 % |
+| 2023 | +15,9 % | 20,2 % | 37 | +25,4 % | +149,8 % |
+| 2024 | +40,7 % | 11,3 % | 41 | +39,5 % | +135,0 % |
+| 2025 | +7,5 % | 10,8 % | 24 | +9,2 % | -17,6 % |
+| 2026 (→ 23 déc.) | +16,9 % | 9,5 % | 25 | +27,8 % | -40,8 % |
+| **2025 → 2026 d'un bloc** | **+24,4 %** | 10,8 % | 49 | +37,0 % | -51,3 % |
+
+Le dry-run reste sur BTC/USDT Binance : ses trades ne seront pas exactement ceux du mode réel.
+
+**Les frais décident de la rentabilité.** `IchimokuTrendStrategy`, 2025-01 → 2026-12, BTC/USDT, 58 trades, même backtest avec d'autres frais par ordre :
+
+| Frais par ordre | Profit | Profit factor | Drawdown | Correspond à |
+|---|---|---|---|---|
+| 0 % | +47,5 % | 2,31 | 11,6 % | Revolut X maker |
+| 0,09 % | +37,0 % | 1,87 | 13,0 % | Revolut X taker |
+| 0,10 % | +35,7 % | 1,82 | 13,2 % | backtests de ce README |
+| 0,20 % | +23,7 % | 1,47 | 14,9 % | OKX EU maker |
+| 0,35 % | +4,6 % | 1,08 | 17,4 % | OKX EU taker |
+| 0,50 % | -12,4 % | 0,81 | 23,2 % | Degiro, hors spread |
+| 1,00 % | -50,8 % | 0,38 | 54,2 % | eToro |
+
+Frais Revolut X relevés dans la presse en décembre 2026 : `scripts/live.sh check` affiche ceux du compte. Binance est exclu : pas d'agrément MiCA, trading spot coupé dans l'UE depuis le 1er juillet 2026 et comptes français fermés le 31 décembre 2026 (d'après la presse).
+
 ## Backtest et optimisation
 
 Toutes les commandes passent par l'image Docker :
@@ -293,7 +352,7 @@ docker compose up -d
 ```
 
 - **Raspberry Pi 4/5, 4 Go ou plus** : suffisant pour le dry-run en 5m. Utiliser un SSD USB plutôt qu'une carte SD (l'usure corrompt SQLite). Lancer l'hyperopt sur un autre poste, pas sur le Pi.
-- **VPS** (4-6 EUR/mois) : IP fixe, nécessaire pour restreindre la clé API Binance à une IP. Préférable avant de passer en réel.
+- **VPS** (4-6 EUR/mois) : IP fixe, nécessaire pour restreindre la clé API à une IP. Préférable avant de passer en réel.
 - FreqUI via Tailscale (`sudo tailscale serve --bg 8080`), jamais exposé sur Internet.
 - Notifications Telegram : renseigner `FREQTRADE__TELEGRAM__*` dans `.env`.
 - Redémarrage automatique : `restart: unless-stopped`. Sauvegarde sqlite quotidienne dans `user_data/backups/` (14 copies).
@@ -301,9 +360,9 @@ docker compose up -d
 ## Risques
 
 - **Financier** : environ 40 signaux corrélés, donc fort risque de surapprentissage. Les frais mangent les gains en 5m. Le backtest ne reflète jamais exactement le réel (slippage, latence). Le dry-run ne valide ni la liquidité ni la psychologie.
-- **Sécurité** : clé API en lecture + trading spot uniquement, jamais de droit de retrait, restriction par IP. Aucun secret dans git. FreqUI protégé par mot de passe.
+- **Sécurité** : clé API sans droit de retrait et restreinte à une IP si l'exchange le propose ; clé privée uniquement dans `.env`. Aucun secret dans git. FreqUI protégé par mot de passe.
 - **Technique** : panne de l'exchange, rate limits, coupure réseau ou électrique, horloge désynchronisée.
-- **Réglementaire / fiscal (France)** : Binance est soumis à MiCA. Margin et futures peuvent être restreints pour les particuliers UE. Plus-values à 30 % (flat tax) lors des cessions vers l'euro, déclaration du compte étranger (3916-bis) et des plus-values (2086). Non concerné en dry-run.
+- **Réglementaire / fiscal (France)** : utiliser un exchange agréé MiCA (Binance ne l'est pas, voir « Trading réel »). Margin et futures peuvent être restreints pour les particuliers UE. Plus-values à 30 % (flat tax) lors des cessions vers l'euro, déclaration du compte étranger (3916-bis) et des plus-values (2086). Non concerné en dry-run.
 - **Passage en réel** : uniquement après 1 à 3 mois de dry-run cohérent avec le backtest, avec une petite allocation.
 
 ## Bugs de l'ancien moteur JS (corrigés ou supprimés dans le portage)

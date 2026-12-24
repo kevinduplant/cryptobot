@@ -89,7 +89,7 @@ class IchimokuTrendStrategy(IStrategy):
         self, pair: str, order_type: str, amount: float, rate: float, time_in_force: str,
         current_time: datetime, entry_tag: str | None, side: str, **kwargs,
     ) -> bool:
-        if pair != "BTC/USDT":
+        if pair.split("/")[0] != "BTC":
             return False
         since = current_time - timedelta(hours=self.entry_window_hours)
         return len(Trade.get_trades_proxy(open_date=since)) == 0

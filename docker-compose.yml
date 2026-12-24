@@ -10,12 +10,15 @@ services:
         required: false
     ports:
       - "127.0.0.1:8080:8080"
+    # TRADING_MODE: dryrun (default) or live (real money on Revolut X).
+    # Switch with scripts/live.sh. Each mode has its own config overlay and database.
     command: >
       trade
       --logfile /freqtrade/user_data/logs/freqtrade.log
-      --db-url sqlite:////freqtrade/user_data/tradesv3.dryrun.sqlite
+      --db-url sqlite:////freqtrade/user_data/tradesv3.${TRADING_MODE:-dryrun}.sqlite
       --config /freqtrade/user_data/config.json
       --config ${SCENARIO_CONFIG:-/freqtrade/user_data/config.json}
+      --config /freqtrade/user_data/config.${TRADING_MODE:-dryrun}.json
       --strategy ${STRATEGY:-IchimokuTrendStrategy}
 
   tests:
@@ -24,5 +27,6 @@ services:
     volumes:
       - "./user_data:/freqtrade/user_data"
       - "./tests:/freqtrade/tests_cryptobot"
+      - "./scripts:/freqtrade/scripts_cryptobot:ro"
     entrypoint: ["sh", "-c"]
     command: ["pip install -q pytest && python -m pytest -q -o addopts= -p no:cacheprovider --rootdir /freqtrade/tests_cryptobot /freqtrade/tests_cryptobot"]

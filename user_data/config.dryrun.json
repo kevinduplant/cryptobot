@@ -1,0 +1,4 @@
+{
+  "$schema": "https://schema.freqtrade.io/schema.json",
+  "dry_run": true
+}

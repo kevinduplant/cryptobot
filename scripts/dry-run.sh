@@ -10,6 +10,13 @@ cd "$(dirname "$0")/.."
 ARG="${1:?usage: scripts/dry-run.sh <scenario>|--default}"
 touch .env
 
+MODE="$({ grep '^TRADING_MODE=' .env || true; } | tail -n 1 | cut -d= -f2-)"
+if [ -n "$MODE" ] && [ "$MODE" != "dryrun" ]; then
+  echo "Refused: the bot is in $MODE mode, this would change the strategy trading on the exchange."
+  echo "Go back to dry-run first: scripts/live.sh off"
+  exit 1
+fi
+
 set_env() {
   local key="$1" value="$2"
   grep -v "^${key}=" .env > .env.tmp || true

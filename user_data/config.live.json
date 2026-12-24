@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schema.freqtrade.io/schema.json",
+  "bot_name": "cryptobot-live",
+  "dry_run": false,
+  "available_capital": 100,
+  "max_open_trades": 1,
+  "stake_currency": "EUR",
+  "force_entry_enable": false,
+  "order_types": {
+    "entry": "limit",
+    "exit": "limit",
+    "emergency_exit": "market",
+    "force_entry": "limit",
+    "force_exit": "market",
+    "stoploss": "market",
+    "stoploss_on_exchange": false
+  },
+  "exchange": {
+    "name": "revolutx",
+    "pair_whitelist": ["BTC/EUR"],
+    "_ft_has_params": {
+      "exchange_has_overrides": { "createMarketOrder": true }
+    }
+  }
+}
